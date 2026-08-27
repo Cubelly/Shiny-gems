@@ -1,0 +1,385 @@
+<html><head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <!-- Google Fonts -->
+                <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&amp;display=swap" rel="stylesheet">
+                <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;display=swap" rel="stylesheet">
+                <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+            <script>
+                // Change the iframe content when a link is clicked
+                function changeIframeContent(page) {
+                    document.getElementById('Game').src = page;
+                    updateActiveLink(page);
+                    const contentContainer = document.getElementById('content-container');
+                    contentContainer.style.display = 'none'; // Hide content-container
+                }
+
+                // Load the Blob content and update the iframe
+                function loadBlobContent(url) {
+                    loadPageContent(url, function(content) {
+                        var blob = new Blob([content], {type: 'text/html'});
+                        var iframe = document.getElementById('Game');
+                        iframe.src = URL.createObjectURL(blob);
+                        updateActiveLink(url);
+                        const contentContainer = document.getElementById('content-container');
+                        contentContainer.style.display = 'none'; // Hide content-container
+                        document.getElementById("Game").style.display = "block"; // Show the iframe
+                    });
+                }
+
+function loadPageContent(url, callback) {
+    const xhttp = new XMLHttpRequest();
+
+    // Show spinner
+    document.getElementById('spinner').style.display = 'flex';
+
+    const urlWithNoCache = url + (url.includes('?') ? '&' : '?') + 'nocache=' + new Date().getTime();
+    
+    xhttp.onreadystatechange = function () {
+        if (this.readyState === 4) {
+            // Hide spinner after request completes
+            document.getElementById('spinner').style.display = 'none';
+
+            if (this.status === 200) {
+                callback(this.responseText);
+            } else {
+                console.error('Failed to load:', url);
+            }
+        }
+    };
+
+    xhttp.open("GET", urlWithNoCache, true);
+    xhttp.send();
+}
+
+
+
+// Function to trigger fullscreen mode for the iframe or content-container
+function triggerFullscreen() {
+    const contentContainer = document.querySelector('.content-container');
+    const iframe = document.getElementById('Game');
+    
+    // Check if the content container is visible
+    const isContentVisible = contentContainer && contentContainer.offsetWidth > 0 && contentContainer.offsetHeight > 0;
+
+    // If content-container is visible, make it fullscreen
+    if (isContentVisible) {
+        if (contentContainer.requestFullscreen) {
+            contentContainer.requestFullscreen();
+        } else if (contentContainer.mozRequestFullScreen) { // Firefox
+            contentContainer.mozRequestFullScreen();
+        } else if (contentContainer.webkitRequestFullscreen) { // Chrome, Safari, Opera
+            contentContainer.webkitRequestFullscreen();
+        } else if (contentContainer.msRequestFullscreen) { // IE/Edge
+            contentContainer.msRequestFullscreen();
+        }
+    }
+    // If content-container is hidden, make the iframe fullscreen
+    else if (iframe) {
+        if (iframe.requestFullscreen) {
+            iframe.requestFullscreen();
+        } else if (iframe.mozRequestFullScreen) { // Firefox
+            iframe.mozRequestFullScreen();
+        } else if (iframe.webkitRequestFullscreen) { // Chrome, Safari, Opera
+            iframe.webkitRequestFullscreen();
+        } else if (iframe.msRequestFullscreen) { // IE/Edge
+            iframe.msRequestFullscreen();
+        }
+    }
+}
+
+
+                // Function to change page content and update the active link
+function changePageContent(url, callback = null) {
+    loadPageContent(url, function(content) {
+        const container = document.getElementById('content-container');
+        container.innerHTML = content;
+        const iframe = document.getElementById("Game");
+        iframe.src = "about:blank";
+        if (callback) callback();  // Run any extra logic after content is loaded
+    });
+    updateActiveLink(url);
+    const iframe = document.getElementById("Game");
+    iframe.style.display = "none"; // Hide the iframe
+    const contentContainer = document.getElementById('content-container');
+    contentContainer.style.display = 'block'; // Show content-container
+}
+
+
+                // Function to append external JavaScript files
+function appendScript(url, callback = null) {
+  const script = document.createElement('script');
+  script.src = url;
+  script.type = 'text/javascript';
+  script.onload = () => {
+    if (callback) callback();
+  };
+  script.onerror = () => {
+  };
+  document.body.appendChild(script);
+}
+
+function loadGamesmenu() {
+    changePageContent('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/games/games.html', () => {
+        appendScript('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/games/games.js', () => {
+            if (typeof fetchGames === 'function') {
+                fetchGames(); 
+            }
+        });
+        appendScript('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/customization.js');
+    });
+}
+
+                // Update active link based on URL
+                function updateActiveLink(url) {
+                    document.querySelectorAll('ul li a').forEach(link => {
+                        link.classList.remove('active');
+                    });
+
+                    const activeLink = document.querySelector(`a[onclick*="${url}"]`);
+                    if (activeLink) {
+                        activeLink.classList.add('active');
+                        document.getElementById("Game").style.display = "block"; // Show the iframe
+                    }
+
+                }
+changePageContent('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/home.html', () => {
+         appendScript('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/home.js', () => {
+           if (typeof displayRandomQuote === 'function') {
+             displayRandomQuote();
+           }
+         });
+         appendScript('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/customization.js');
+       });
+if (localStorage.getItem("faviconSrc") == null) {
+    localStorage.setItem('faviconSrc', 'https://gitlab.com/arcade_v/arcade_v_images/-/raw/main/favicon/logo.png');
+}
+if (localStorage.getItem("pageTitle") == null) {
+    localStorage.setItem('pageTitle', 'Arcade 5');
+}
+if (localStorage.getItem("userFont") == null) {
+    localStorage.setItem('userFont', 'Pixelify Sans');
+}
+
+            </script><style id="custom-cursor" type="text/css">body button, body [type='button'], body input[type='reset'], body input[type='submit'], body [role="button"], ::-webkit-search-cancel-button, ::-webkit-search-decoration, ::-webkit-scrollbar-button, ::-webkit-file-upload-button, [role^=button], .cc_pointer, [type="search"]::-webkit-search-cancel-button, a, select, [type="search"]::-webkit-search-decoration, .paper-button, .ytp-progress-bar-container, input[type=submit], :link, :visited, a > *, img,  ::-webkit-scrollbar-button, .ogdlpmhglpejoiomcodnpjnfgcpmgale_pointer, ::-webkit-file-upload-button, .ytp-volume-panel, #myogdlpmhglpejoiomcodnpjnfgcpmgale .icon, body .custom-cursor-on-hover {cursor: url("data:image/png;base64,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") 2 2, pointer !important;} html,body,body select,body .custom-cursor-default-hover {cursor: url("data:image/png;base64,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") 2 1, auto !important;}</style><link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&amp;family=Comic+Neue&amp;family=Courier+Prime&amp;family=Press+Start+2P&amp;family=VT323&amp;family=Orbitron:wght@400;700&amp;family=Roboto:wght@400;700&amp;family=Open+Sans:wght@400;700&amp;family=Patrick+Hand&amp;family=Russo+One&amp;display=swap"><title>Arcade 5</title><link id="dynamic-favicon" rel="icon" href="https://gitlab.com/arcade_v/arcade_v_images/-/raw/main/favicon/logo.png?v=1787819721093"></head><body style="font-family: &quot;Pixelify Sans&quot;;">
+<ul class="navbar">
+  <!-- Home -->
+  <li>
+    <a aria-label="Home" onclick="changePageContent('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/home.html', () =&gt; {
+         appendScript('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/home.js', () =&gt; {
+           if (typeof displayRandomQuote === 'function') {
+             displayRandomQuote();
+           }
+         });
+         appendScript('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/customization.js');
+       });" class="active">
+      <i class="fas fa-home nav-icon"></i> Home
+    </a>
+  </li>
+
+  <!-- Games -->
+  <li>
+    <a aria-label="Games" onclick="changePageContent('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/games/games.html', () =&gt; {
+         appendScript('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/games/games.js', () =&gt; {
+           if (typeof fetchGames === 'function') {
+             fetchGames('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/games/games.json');
+           }
+         });
+         appendScript('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/customization.js');
+       });">
+      <i class="fas fa-gamepad nav-icon"></i> Games
+    </a>
+  </li>
+
+  <!-- Apps -->
+  <li>
+    <a aria-label="Apps" onclick="changePageContent('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/games/apps.html', () =&gt; {
+         appendScript('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/games/games.js', () =&gt; {
+           if (typeof fetchGames === 'function') {
+             fetchGames('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/games/apps.json');
+           }
+         });
+         appendScript('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/customization.js');
+       });">
+      <i class="fas fa-mobile-alt nav-icon"></i> Apps
+    </a>
+  </li>
+
+  <!-- Settings -->
+  <li>
+    <a aria-label="Settings" onclick="changePageContent('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/settings.html'); appendScript('https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/customization.js');">
+      <i class="fas fa-cog nav-icon"></i> Settings
+    </a>
+  </li>
+  
+  <!-- Fullscreen -->
+  <li>
+    <a aria-label="Fullscreen" onclick="triggerFullscreen()">
+      <i class="fas fa-expand nav-icon"></i> Fullscreen
+    </a>
+  </li>
+</ul>
+
+<!-- Main Content Container -->
+<div id="content-container" class="content-container" style="display: block;">
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&amp;display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/gh/FutureElliotto/Arcade-4/navigation/style.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&amp;family=Comic+Neue&amp;family=Courier+Prime&amp;family=Press+Start+2P&amp;family=VT323&amp;family=Orbitron:wght@400;700&amp;family=Roboto:wght@400;700&amp;family=Open+Sans:wght@400;700&amp;family=Patrick+Hand&amp;family=Russo+One&amp;display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Press Start 2P', 'Pixelify Sans', sans-serif;
+            height: auto;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            background-color: transparent;
+        }
+
+        #shadowBox {
+            background-color: transparent;
+            border: none;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            gap: 20px;
+        }
+
+        .rainbow {
+            text-align: center;
+            text-decoration: underline;
+            font-size: clamp(40px, 8vw, 120px);
+            font-family: 'Press Start 2P', cursive;
+            letter-spacing: 5px;
+        }
+
+        .rainbow_text_animated {
+            background: linear-gradient(to right, #6666ff, #0099ff, #00ff00, #ff3399, #6666ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: rainbow_animation 6s ease-in-out infinite;
+            background-size: 400% 100%;
+        }
+
+        @keyframes rainbow_animation {
+            0%, 100% { background-position: 0 0; }
+            50% { background-position: 100% 0; }
+        }
+
+        #test {
+            font-family: 'Pixelify Sans', sans-serif;
+            color: white;
+            font-size: clamp(14px, 2vw, 20px);
+            text-align: center;
+            max-width: 90%;
+            opacity: 0;
+            animation: fadeIn 1.2s ease forwards;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .vote-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: linear-gradient(135deg, #00ff9d 0%, #00cc7a 100%);
+            color: #1a1a1a;
+            border: none;
+            border-radius: 8px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 2px 4px rgba(0, 255, 157, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .vote-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 255, 157, 0.3);
+        }
+
+        svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        .github-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: linear-gradient(135deg, #24292e 0%, #3f4448 100%);
+            color: #f5f5f5;
+            border: none;
+            border-radius: 8px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 2px 4px rgba(36, 41, 46, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .github-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(36, 41, 46, 0.6);
+            background: linear-gradient(135deg, #3f4448 0%, #24292e 100%);
+        }
+
+        .github-button svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+    </style>
+
+
+
+<div id="shadowBox">
+    <h3 class="rainbow rainbow_text_animated">Arcade V</h3>
+    <p id="test" title="Click for another quote" onclick="displayRandomQuote()" class="custom-cursor-on-hover" style="opacity: 0; animation: 1.2s ease 0s 1 normal forwards running fadeIn;">me when i the me the when the the me the when i the when the me the the the when the</p>
+</div>
+
+
+</div>
+
+<!-- Game Iframe -->
+<iframe id="Game" frameborder="0" allow="fullscreen" style="display: none;" src="about:blank"></iframe>
+<!-- Pixelated Loading Spinner -->
+<div id="spinner" style="display: none;">
+  <div class="spinner-icon"></div>
+</div>
+            <script src="https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/home.js" type="text/javascript"></script><script src="https://cdn.jsdelivr.net/npm/@arcade-v/arcade_v/navigation/customization.js" type="text/javascript"></script></body></html>
